@@ -22,7 +22,7 @@
   "homepage": "https://github.com/DoctorLai/SteemWitnessAutoSwitch#readme",
   "dependencies": {
     "aws-sdk": "^2.1609.0",
-    "nodemailer": "^6.9.13",
+    "nodemailer": "^11.1.0",
     "steem": "^0.7.11"
   }
 }
