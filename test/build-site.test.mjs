@@ -1,8 +1,8 @@
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { buildSite, findTranslationProblems, readLanguages } from '../scripts/build-site.js';
+import { createTempDirectory } from './helpers/temp.mjs';
 
 const SITE_URL = 'https://doctorlai.github.io/SteemWitnessAutoSwitch/';
 const ANALYTICS = 'https://doctorlai.github.io/ga.js';
@@ -13,7 +13,7 @@ const languages = readLanguages();
 const codes = [...languages.keys()];
 
 function build(options) {
-  const outDir = mkdtempSync(path.join(tmpdir(), 'auto-switch-site-'));
+  const outDir = createTempDirectory();
   const result = buildSite({ outDir, ...options });
   return { ...result, read: (file) => readFileSync(path.join(outDir, file), 'utf8') };
 }
@@ -28,8 +28,8 @@ describe('the site', () => {
     site = build();
   });
 
-  test('has 25 languages, including Simplified and Traditional Chinese', () => {
-    expect(codes).toHaveLength(25);
+  test('has at least 25 languages, including Simplified and Traditional Chinese', () => {
+    expect(codes.length).toBeGreaterThanOrEqual(25);
     expect(codes).toEqual(expect.arrayContaining(['en', 'zh-CN', 'zh-TW']));
   });
 

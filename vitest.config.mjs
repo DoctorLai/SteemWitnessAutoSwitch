@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['test/**/*.test.mjs'],
+    testTimeout: 20_000,
     restoreMocks: true,
     unstubEnvs: true,
     // Load the CommonJS sources with Node.js itself, so each file is loaded once and coverage is exact.

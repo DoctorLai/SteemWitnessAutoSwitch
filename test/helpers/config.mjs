@@ -1,7 +1,7 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import steem from 'steem';
+import { createTempDirectory } from './temp.mjs';
 
 const wif = (name) => steem.auth.toWif('tester', `not a real password: ${name}`, 'active');
 
@@ -27,7 +27,7 @@ export function createConfig(overrides) {
 }
 
 export function writeConfig(content) {
-  const file = path.join(mkdtempSync(path.join(tmpdir(), 'auto-switch-')), 'config.json');
+  const file = path.join(createTempDirectory(), 'config.json');
   writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
   return file;
 }

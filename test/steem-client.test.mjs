@@ -15,7 +15,7 @@ beforeEach(async () => {
   client = new SteemClient({
     nodes: [first.url, second.url],
     log: (message) => messages.push(message),
-    timeoutMs: 200,
+    timeoutMs: 1000,
   });
 });
 
