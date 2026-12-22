@@ -4,15 +4,16 @@
 const DISABLED_KEY = 'STM1111111111111111111111111111111114T1Anm';
 
 class WitnessMonitor {
-  constructor({ config, client, notifier, log, dryRun = false }) {
+  constructor({ config, client, notifier, log, dryRun = false, now = Date.now }) {
     this.config = config;
     this.client = client;
     this.notifier = notifier;
     this.log = log;
     this.dryRun = dryRun;
+    this.now = now;
     this.signingKeys = config.signing_keys;
     this.currentKey = null;
-    // Total missed blocks at each check with the current key, oldest first.
+    // Total missed blocks at each check within the period, with the current key, oldest first.
     this.samples = [];
   }
 
@@ -33,16 +34,15 @@ class WitnessMonitor {
 
     this.log(`${signingKey} total missed = ${totalMissed}`);
     const previous = this.samples.at(-1);
-    this.samples.push(totalMissed);
-    if (this.samples.length > this.config.period / this.config.interval) {
-      this.samples.shift();
-    }
+    const now = this.now();
+    this.samples.push({ time: now, totalMissed });
+    this.samples = this.samples.filter(({ time }) => now - time < this.config.period * 1000);
 
-    if (totalMissed > previous) {
+    if (totalMissed > previous?.totalMissed) {
       this.log(`Report missing: ${totalMissed}`);
       this.notifier.missedBlock(totalMissed);
     }
-    if (totalMissed - this.samples[0] >= this.config.threshold) {
+    if (totalMissed - this.samples[0].totalMissed >= this.config.threshold) {
       await this.#switchKey(witness);
     }
   }

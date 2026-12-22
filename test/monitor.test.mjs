@@ -6,6 +6,7 @@ import { startSteemNode } from './helpers/fake-servers.mjs';
 
 let node;
 let alerts;
+let time;
 
 beforeEach(async () => {
   node = await startSteemNode({
@@ -13,6 +14,7 @@ beforeEach(async () => {
     activeKeys: [ACTIVE_PUBLIC_KEY],
   });
   alerts = [];
+  time = 0;
 });
 
 afterEach(() => node.close());
@@ -33,12 +35,14 @@ function createMonitor({ dryRun, ...config } = {}) {
     },
     log: () => {},
     dryRun,
+    now: () => time,
   });
 }
 
-/** Checks once after each of the given numbers of newly missed blocks. */
+/** Checks once a minute, after each of the given numbers of newly missed blocks. */
 async function checkAfterMissing(monitor, ...counts) {
   for (const count of counts) {
+    time += 60_000;
     node.witness.total_missed += count;
     await monitor.check();
   }
@@ -96,6 +100,15 @@ describe('switching', () => {
   test('ignores misses that are spread over more than the period', async () => {
     // Six samples are kept, so at most five of these misses count at any time.
     await checkAfterMissing(createMonitor({ threshold: 6 }), 0, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+    expect(node.broadcasts).toEqual([]);
+  });
+
+  test('ignores misses during an RPC outage that is longer than the period', async () => {
+    const monitor = createMonitor();
+    await checkAfterMissing(monitor, 0);
+    time += 60 * 60_000;
+    await checkAfterMissing(monitor, 4);
+    expect(alerts).toEqual([['missed', 104]]);
     expect(node.broadcasts).toEqual([]);
   });
 
