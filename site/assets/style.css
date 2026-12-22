@@ -1,0 +1,268 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #10141a);
+  --surface: light-dark(#f3f6fa, #1a212b);
+  --border: light-dark(#d5dde7, #333e4c);
+  --text: light-dark(#1c2530, #e4e9f0);
+  --muted: light-dark(#566373, #a3b0c0);
+  --link: light-dark(#0b57b0, #ffe14d);
+  --primary: light-dark(#1a5099, #ffe14d);
+  --on-primary: light-dark(#ffffff, #10141a);
+  --warning: light-dark(#fff4d6, #3a3010);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font:
+    1rem/1.65 system-ui,
+    'Noto Sans',
+    sans-serif;
+}
+
+header,
+main,
+footer {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  inset-block-start: -5rem;
+}
+
+.skip:focus {
+  inset-block-start: 0.5rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-inline-end: auto;
+  color: var(--text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.brand img {
+  flex: none;
+}
+
+.languages {
+  position: relative;
+}
+
+.languages summary,
+button {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.languages nav {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.25rem 1.5rem;
+  margin-block-start: 0.35rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 20%);
+}
+
+.languages a[aria-current] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero {
+  padding-block: 2.5rem 1rem;
+  font-size: 1.15rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 6vw, 2.9rem);
+  line-height: 1.15;
+}
+
+h2 {
+  margin-block: 2.75rem 0.75rem;
+  line-height: 1.3;
+}
+
+h3 {
+  margin-block: 1.5rem 0.25rem;
+  font-size: 1.05rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.button {
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+ol > li {
+  margin-block: 0.6rem;
+}
+
+code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+  background: var(--surface);
+  font:
+    0.9em/1.6 ui-monospace,
+    'Cascadia Code',
+    Menlo,
+    Consolas,
+    monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+pre {
+  position: relative;
+  overflow: auto;
+  margin-block: 0.6rem 1.2rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  direction: ltr;
+  text-align: left;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+}
+
+pre button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.1rem 0.6rem;
+  background: var(--background);
+  font-size: 0.85rem;
+}
+
+.warning {
+  padding: 0.8rem 1.1rem;
+  border-inline-start: 4px solid #d99a00;
+  border-radius: 0.3rem;
+  background: var(--warning);
+}
+
+.warning code {
+  background: none;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.55rem 0.75rem;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+td:first-child {
+  white-space: nowrap;
+}
+
+footer {
+  margin-block-start: 3rem;
+  border-block-start: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+footer p {
+  margin-block: 0.4rem;
+}
+
+@media (max-width: 30rem) {
+  /* The heading repeats the name, so here only screen readers need it. */
+  .brand span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+  }
+}

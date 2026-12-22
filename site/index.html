@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="{{@lang}}" dir="{{language.dir}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{meta.title}}</title>
+    <meta name="description" content="{{intro}}" />
+    <meta name="keywords" content="{{meta.keywords}}" />
+    <link rel="canonical" href="{{@url}}" />
+    {{@alternates}}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Steem Witness Auto Switch" />
+    <meta property="og:title" content="{{meta.title}}" />
+    <meta property="og:description" content="{{intro}}" />
+    <meta property="og:url" content="{{@url}}" />
+    <meta
+      property="og:image"
+      content="https://opengraph.githubassets.com/1/DoctorLai/SteemWitnessAutoSwitch"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {{@structuredData}}
+    </script>
+    <link rel="icon" href="{{@root}}favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="{{@root}}assets/style.css" />
+    <script>
+      // Applies the saved theme before the page is drawn.
+      try {
+        const theme = localStorage.getItem('SteemWitnessAutoSwitch.theme');
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {
+        // Storage is blocked, so the page follows the system theme.
+      }
+    </script>
+    <script src="{{@root}}assets/site.js" defer></script>
+    {{@serviceTags}}
+  </head>
+  <body data-copy="{{copy}}" data-copied="{{copied}}">
+    <a class="skip" href="#content">{{nav.skip}}</a>
+    <header>
+      <a class="brand" href="./">
+        <img src="{{@root}}favicon.svg" alt="" width="28" height="28" />
+        <span translate="no">Steem Witness Auto Switch</span>
+      </a>
+      <details class="languages">
+        <summary aria-label="{{nav.language}}: {{language.name}}">{{language.name}}</summary>
+        <nav aria-label="{{nav.language}}">{{@languageLinks}}</nav>
+      </details>
+      <button id="theme" type="button" aria-label="{{nav.theme}}" title="{{nav.theme}}" hidden>
+        ◐
+      </button>
+    </header>
+
+    <main id="content">
+      <section class="hero">
+        <h1 translate="no">Steem Witness Auto Switch</h1>
+        <p>{{intro}}</p>
+        <p class="actions">
+          <a class="button primary" href="#start">{{nav.start}}</a>
+          <a class="button" href="https://github.com/DoctorLai/SteemWitnessAutoSwitch">GitHub</a>
+        </p>
+      </section>
+
+      <section>
+        <h2>{{features.title}}</h2>
+        <ul class="cards">
+          <li>{{features.failover}}</li>
+          <li>{{features.disable}}</li>
+          <li>{{features.alerts}}</li>
+          <li>{{features.rpc}}</li>
+          <li>{{features.dryRun}}</li>
+          <li>{{features.deploy}}</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>{{how.title}}</h2>
+        <ol>
+          <li>{{how.check}}</li>
+          <li>{{how.alert}}</li>
+          <li>{{how.switch}}</li>
+          <li>{{how.disable}}</li>
+        </ol>
+      </section>
+
+      <section id="start">
+        <h2>{{start.title}}</h2>
+        <p>{{start.requirements}}</p>
+        <ol>
+          <li>
+            {{start.install}}
+            <pre><code>git clone https://github.com/DoctorLai/SteemWitnessAutoSwitch.git
+cd SteemWitnessAutoSwitch
+npm ci --omit=dev
+cp config.example.json config.json
+chmod 600 config.json</code></pre>
+          </li>
+          <li>
+            {{start.configure}}
+            <pre><code>npm run config:check</code></pre>
+          </li>
+          <li>
+            {{start.test}}
+            <pre><code>npm run test-alerts
+npm run dry-run</code></pre>
+          </li>
+          <li>
+            {{start.run}}
+            <pre><code>npm start</code></pre>
+          </li>
+        </ol>
+        <p>{{start.pm2}}</p>
+        <pre><code>npm install -g pm2
+./start.sh</code></pre>
+        <p>{{start.docker}}</p>
+        <pre><code>git clone https://github.com/DoctorLai/SteemWitnessAutoSwitch.git
+cd SteemWitnessAutoSwitch
+cp config.example.json config.json
+nano config.json
+docker compose run --rm auto-switch --check-config
+docker compose up -d
+docker compose logs -f</code></pre>
+      </section>
+
+      <section>
+        <h2>{{config.title}}</h2>
+        <p class="warning">{{config.warning}}</p>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{config.setting}}</th>
+                <th scope="col">{{config.meaning}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>account</code></td>
+                <td>{{config.account}}</td>
+              </tr>
+              <tr>
+                <td><code>key</code></td>
+                <td>{{config.key}}</td>
+              </tr>
+              <tr>
+                <td><code>signing_keys</code></td>
+                <td>{{config.signing_keys}}</td>
+              </tr>
+              <tr>
+                <td><code>url</code></td>
+                <td>{{config.url}}</td>
+              </tr>
+              <tr>
+                <td><code>fee</code></td>
+                <td>{{config.fee}}</td>
+              </tr>
+              <tr>
+                <td><code>interval</code></td>
+                <td>{{config.interval}}</td>
+              </tr>
+              <tr>
+                <td><code>period</code></td>
+                <td>{{config.period}}</td>
+              </tr>
+              <tr>
+                <td><code>threshold</code></td>
+                <td>{{config.threshold}}</td>
+              </tr>
+              <tr>
+                <td><code>rpc_nodes</code></td>
+                <td>{{config.rpc_nodes}}</td>
+              </tr>
+              <tr>
+                <td><code>email</code></td>
+                <td>{{config.email}}</td>
+              </tr>
+              <tr>
+                <td><code>aws</code></td>
+                <td>{{config.aws}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>{{faq.title}}</h2>
+        <h3>{{faq.start.q}}</h3>
+        <p>{{faq.start.a}}</p>
+        <h3>{{faq.reuse.q}}</h3>
+        <p>{{faq.reuse.a}}</p>
+        <h3>{{faq.enable.q}}</h3>
+        <p>{{faq.enable.a}}</p>
+      </section>
+    </main>
+
+    <footer>
+      {{@serviceNotices}}
+      <p>
+        <a href="https://github.com/DoctorLai/SteemWitnessAutoSwitch/blob/main/PRIVACY.md"
+          >{{privacy.policy}}</a
+        >
+        ·
+        <a href="https://github.com/DoctorLai/SteemWitnessAutoSwitch/blob/main/LICENSE"
+          >{{footer.license}}</a
+        >
+        · {{footer.version}}: <span dir="ltr">{{@version}}</span>
+      </p>
+    </footer>
+  </body>
+</html>
