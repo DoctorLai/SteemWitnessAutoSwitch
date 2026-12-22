@@ -1,0 +1,6 @@
+# Only these files are sent to Docker, so config.json and its private key never end up in an image.
+*
+!package.json
+!package-lock.json
+!monitor-witness.js
+!src/

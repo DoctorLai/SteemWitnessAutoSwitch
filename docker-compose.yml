@@ -1,0 +1,22 @@
+# cp config.example.json config.json, edit it, then run: docker compose up -d
+services:
+  auto-switch:
+    build: .
+    image: auto-switch
+    restart: unless-stopped
+    init: true
+    volumes:
+      - type: bind
+        source: ./config.json
+        target: /app/config.json
+        read_only: true
+        bind:
+          # Fail if config.json is missing, instead of creating a directory with that name.
+          create_host_path: false
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    logging:
+      options:
+        max-size: 10m
+        max-file: '3'

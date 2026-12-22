@@ -1,0 +1,4 @@
+config.json
+coverage/
+dist/
+package-lock.json

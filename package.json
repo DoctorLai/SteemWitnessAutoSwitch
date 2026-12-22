@@ -1,10 +1,25 @@
 {
   "name": "steem-witness-auto-switch",
-  "version": "1.0.0",
-  "description": "Steem Witness Auto Switch",
+  "version": "2026.12.22",
+  "private": true,
+  "description": "Monitors a Steem witness, sends alerts when it misses blocks, and switches to a backup signing key automatically.",
   "main": "monitor-witness.js",
   "scripts": {
-    "start": "node monitor-witness.js"
+    "start": "node monitor-witness.js",
+    "dry-run": "node monitor-witness.js --dry-run",
+    "test-alerts": "node monitor-witness.js --test-alerts",
+    "config:check": "node monitor-witness.js --check-config",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "build": "node scripts/build-site.js",
+    "check": "npm run format:check && npm run lint && npm run coverage && npm run build",
+    "ci": "npm run check",
+    "docker:build": "docker build -t auto-switch ."
   },
   "repository": {
     "type": "git",
@@ -12,17 +27,36 @@
   },
   "keywords": [
     "steem",
-    "witness"
+    "witness",
+    "failover",
+    "monitoring",
+    "signing-key",
+    "block-producer"
   ],
   "author": "justyy",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/DoctorLai/SteemWitnessAutoSwitch/issues"
   },
-  "homepage": "https://github.com/DoctorLai/SteemWitnessAutoSwitch#readme",
+  "homepage": "https://doctorlai.github.io/SteemWitnessAutoSwitch/",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "dependencies": {
-    "aws-sdk": "^2.1609.0",
+    "@aws-sdk/client-sns": "^3.1196.0",
     "nodemailer": "^11.1.0",
     "steem": "^0.7.11"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "cross-fetch": "^4.1.0",
+    "ws": "^8.23.4"
   }
 }
