@@ -8,6 +8,9 @@ This tool is installed from its Git repository, so its versions are dates.
 
 - Git no longer tracks `config.json`. Follow [Upgrading](README.md#upgrading) once, or `git pull`
   stops with an error.
+- Check the `url` setting. The old template set it to `https://steemyy.com`, and a switch publishes
+  this URL for your witness. Remove the setting to keep your current URL.
+- With Docker, build the image again.
 - Node.js 22.13 or later is required.
 - The tool now checks the configuration when it starts, and lists the settings that would stop it
   from working. Your existing settings keep their meaning.

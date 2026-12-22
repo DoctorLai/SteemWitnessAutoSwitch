@@ -146,7 +146,7 @@ Remove `email` or `aws` to turn that alert off. For a mail server that uses STAR
 ### Choosing a threshold
 
 A top 20 witness produces a block about every 63 seconds. With the values in
-[config.example.json](config.example.json), a switch happens after about five minutes of downtime.
+[config.example.json](config.example.json), a switch happens after three to five minutes of downtime.
 
 Other witnesses produce blocks much less often, so they may never miss four blocks within six
 minutes. Use a longer `period` and a lower `threshold`, for example `"period": 86400` (one day) and
@@ -183,8 +183,25 @@ mv config.json ../my-config.json
 git restore config.json
 git pull
 mv ../my-config.json config.json
+```
+
+Then check the `url` setting. The old template set it to `https://steemyy.com`, and a switch publishes
+this URL for your witness. Remove the setting to keep your current URL.
+
+With Node.js, update the packages:
+
+```bash
 npm ci --omit=dev
 npm run config:check
+```
+
+With Docker, replace the old container and image:
+
+```bash
+docker rm -f autoswitch
+docker compose build
+docker compose run --rm auto-switch --check-config
+docker compose up -d
 ```
 
 [CHANGELOG.md](CHANGELOG.md) lists what has changed.

@@ -72,5 +72,5 @@ them, update [PRIVACY.md](PRIVACY.md) too.
    the version in `package.json` to the date, such as `2026.12.22`.
 4. Run `npm run check` and open the pull request.
 
-CI comments on the pull request with the test coverage. After the merge, the site is published
-automatically.
+CI comments on the pull request with the test coverage. For pull requests from forks, the coverage is
+in the summary of the CI run instead. After the merge, the site is published automatically.
