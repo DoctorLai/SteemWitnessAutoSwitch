@@ -1,0 +1,51 @@
+name: Badges
+
+# Writes the data of the JavaScript badge to the `badges` branch, because `main` is protected.
+on:
+  push:
+    branches: [main]
+  schedule:
+    # GitHub updates its language statistics some time after a push.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: badges
+  cancel-in-progress: false
+
+jobs:
+  javascript:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Create the badge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/languages" > "$RUNNER_TEMP/languages.json"
+          node scripts/language-badge.js < "$RUNNER_TEMP/languages.json" > "$RUNNER_TEMP/javascript.json"
+          cat "$RUNNER_TEMP/javascript.json"
+      - name: Push the badge to the badges branch
+        run: |
+          if git fetch --depth=1 origin badges; then
+            git switch --create badges FETCH_HEAD
+          else
+            git switch --orphan badges
+          fi
+          cp "$RUNNER_TEMP/javascript.json" javascript.json
+          git add javascript.json
+          if git diff --cached --quiet; then
+            echo 'The badge has not changed.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --message 'chore: update the JavaScript badge'
+          git push origin badges
