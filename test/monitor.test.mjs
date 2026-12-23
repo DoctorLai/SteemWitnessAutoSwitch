@@ -98,9 +98,30 @@ describe('switching', () => {
   });
 
   test('ignores misses that are spread over more than the period', async () => {
-    // Six samples are kept, so at most five of these misses count at any time.
-    await checkAfterMissing(createMonitor({ threshold: 6 }), 0, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+    await checkAfterMissing(createMonitor({ threshold: 7 }), 0, 1, 1, 1, 1, 1, 1, 1, 1, 1);
     expect(node.broadcasts).toEqual([]);
+  });
+
+  test('counts increases at the period boundary despite polling jitter', async () => {
+    const monitor = createMonitor({ period: 120, threshold: 2 });
+    await checkAfterMissing(monitor, 0, 1);
+    time += 1000;
+    await checkAfterMissing(monitor, 1);
+    expect(broadcastKeys()).toEqual([KEY_2]);
+  });
+
+  test('ignores decreasing counters without recording stale samples or duplicate alerts', async () => {
+    const monitor = createMonitor({ period: 120, threshold: 4 });
+    node.witness.total_missed = 104;
+    await checkAfterMissing(monitor, 0);
+    node.witness.total_missed = 100;
+    await checkAfterMissing(monitor, 0);
+    node.witness.total_missed = 104;
+    await checkAfterMissing(monitor, 0);
+    expect(node.broadcasts).toEqual([]);
+    expect(alerts).toEqual([]);
+    await checkAfterMissing(monitor, 4);
+    expect(broadcastKeys()).toEqual([KEY_2]);
   });
 
   test('ignores misses during an RPC outage that is longer than the period', async () => {

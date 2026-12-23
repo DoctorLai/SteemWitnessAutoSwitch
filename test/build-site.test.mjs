@@ -51,6 +51,12 @@ describe('the site', () => {
     expect(urls).toEqual(codes.map(urlOf));
   });
 
+  test.each(codes)('protects the Docker configuration in "%s"', (code) => {
+    expect(site.read(pageOf(code))).toContain(
+      'cp config.example.json config.json\nchmod 600 config.json\nnano config.json\nsudo chown 1000 config.json',
+    );
+  });
+
   test('links to existing files only', () => {
     for (const code of codes) {
       const directory = path.dirname(path.join(site.outDir, pageOf(code)));

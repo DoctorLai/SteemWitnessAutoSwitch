@@ -13,8 +13,9 @@ class WitnessMonitor {
     this.now = now;
     this.signingKeys = config.signing_keys;
     this.currentKey = null;
-    // Total missed blocks at each check within the period, with the current key, oldest first.
+    // Missed-block increases observed within the period, with the current key.
     this.samples = [];
+    this.previous = null;
   }
 
   /** Checks the witness once. Alerts are sent in the background, so they never delay a switch. */
@@ -26,6 +27,7 @@ class WitnessMonitor {
     if (signingKey !== this.currentKey) {
       this.currentKey = signingKey;
       this.samples = [];
+      this.previous = null;
     }
     if (signingKey === DISABLED_KEY) {
       this.log('The witness is disabled. Waiting for a new signing key.');
@@ -33,16 +35,24 @@ class WitnessMonitor {
     }
 
     this.log(`${signingKey} total missed = ${totalMissed}`);
-    const previous = this.samples.at(-1);
+    const previous = this.previous;
     const now = this.now();
-    this.samples.push({ time: now, totalMissed });
-    this.samples = this.samples.filter(({ time }) => now - time < this.config.period * 1000);
+    if (previous && totalMissed < previous.totalMissed) {
+      return;
+    }
+
+    const period = this.config.period * 1000;
+    this.samples = this.samples.filter(({ time }) => now - time < period);
+    if (previous && now - previous.time <= period && totalMissed > previous.totalMissed) {
+      this.samples.push({ time: now, missed: totalMissed - previous.totalMissed });
+    }
+    this.previous = { time: now, totalMissed };
 
     if (totalMissed > previous?.totalMissed) {
       this.log(`Report missing: ${totalMissed}`);
       this.notifier.missedBlock(totalMissed);
     }
-    if (totalMissed - this.samples[0].totalMissed >= this.config.threshold) {
+    if (this.samples.reduce((sum, { missed }) => sum + missed, 0) >= this.config.threshold) {
       await this.#switchKey(witness);
     }
   }
@@ -54,6 +64,7 @@ class WitnessMonitor {
     if (this.dryRun) {
       this.log(`Dry run: would switch to ${nextKey}`);
       this.samples = [];
+      this.previous = null;
       return;
     }
 
@@ -69,6 +80,7 @@ class WitnessMonitor {
     }
     this.log(`Switched to ${nextKey}`);
     this.samples = [];
+    this.previous = null;
     if (nextKey === DISABLED_KEY) {
       this.notifier.disabled();
     } else {

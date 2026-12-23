@@ -116,7 +116,9 @@ npm run dry-run</code></pre>
         <pre><code>git clone https://github.com/DoctorLai/SteemWitnessAutoSwitch.git
 cd SteemWitnessAutoSwitch
 cp config.example.json config.json
+chmod 600 config.json
 nano config.json
+sudo chown 1000 config.json
 docker compose run --rm auto-switch --check-config
 docker compose up -d
 docker compose logs -f</code></pre>
