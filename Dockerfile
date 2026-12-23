@@ -1,9 +1,15 @@
-FROM alpine:3.9
+FROM node:24-alpine
 
+ENV NODE_ENV=production
 WORKDIR /app
 
-ADD . /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 
-RUN apk add --no-cache nodejs npm && npm install
+COPY monitor-witness.js ./
+COPY src ./src
 
-CMD ["npm", "run", "start"]
+# Mount your configuration at /app/config.json. This user (uid 1000) must be able to read it.
+USER node
+
+ENTRYPOINT ["node", "monitor-witness.js"]

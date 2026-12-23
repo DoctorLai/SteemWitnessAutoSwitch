@@ -1,0 +1,25 @@
+{
+  "account": "Your Steem Witness Account",
+  "key": "Your Active Key",
+  "signing_keys": ["Witness Signing Key 1", "Witness Signing Key 2"],
+  "fee": "3.000 STEEM",
+  "interval": 60,
+  "period": 360,
+  "threshold": 4,
+  "rpc_nodes": ["https://api.steemit.com", "https://api.justyy.com", "https://api.steemyy.com"],
+  "email": {
+    "host": "smtp.example.com",
+    "port": 465,
+    "secure": true,
+    "user": "username@example.com",
+    "pass": "mypassword",
+    "from": "Witness Alert <noreply@example.com>",
+    "recipient": "user@example.com"
+  },
+  "aws": {
+    "region": "us-east-1",
+    "accessKeyId": "accessKeyId",
+    "secretAccessKey": "secretAccessKey",
+    "number": "+12025550123"
+  }
+}

@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never post private keys, passwords or your `config.json`.** If a private key has leaked, change it right away.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The lines around the problem, without secrets.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `node monitor-witness.js --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: How do you run it?
+      options: [Node.js, pm2, Docker]
+    validations:
+      required: true

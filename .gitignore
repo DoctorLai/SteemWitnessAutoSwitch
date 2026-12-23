@@ -1,2 +1,9 @@
-package-lock.json
+# Holds your private active key. Never commit it.
+config.json
+.env
+
 node_modules/
+coverage/
+dist/
+*.log
+.DS_Store
