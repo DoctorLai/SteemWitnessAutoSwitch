@@ -9,6 +9,8 @@ let second;
 let messages;
 let client;
 
+const hostOf = (node) => new URL(node.url).host;
+
 beforeEach(async () => {
   first = await startSteemNode({ witness: { signing_key: KEY_1 } });
   second = await startSteemNode({ witness: { signing_key: KEY_2 } });
@@ -34,16 +36,28 @@ test('uses the first node while it works', async () => {
 test.each(['failing', 'hanging'])('moves on from a %s node and stays there', async (problem) => {
   first[problem].add('get_witness_by_account');
   expect((await client.getWitness('tester')).signing_key).toBe(KEY_2);
-  expect(messages).toEqual([expect.stringContaining('Request to RPC node 1 failed')]);
+  expect(messages).toEqual([expect.stringContaining(`Request to ${hostOf(first)} failed: `)]);
 
   first[problem].clear();
   expect((await client.getWitness('tester')).signing_key).toBe(KEY_2);
 });
 
+test('names the node that failed, also after moving on from another one', async () => {
+  first.failing.add('get_witness_by_account');
+  await client.getWitness('tester');
+  first.failing.clear();
+  second.failing.add('get_witness_by_account');
+  await client.getWitness('tester');
+  expect(messages).toEqual([
+    `Request to ${hostOf(first)} failed: get_witness_by_account failed (-32000)`,
+    `Request to ${hostOf(second)} failed: get_witness_by_account failed (-32000)`,
+  ]);
+});
+
 test('logs why a node cannot be reached', async () => {
   first.close();
   await client.getWitness('tester');
-  expect(messages).toEqual(['Request to RPC node 1 failed: fetch failed (ECONNREFUSED)']);
+  expect(messages).toEqual([`Request to ${hostOf(first)} failed: fetch failed (ECONNREFUSED)`]);
 });
 
 test('does not expose URL credentials in native fetch errors or logs', async () => {
@@ -68,11 +82,11 @@ test('does not expose URL credentials in native fetch errors or logs', async () 
   expect(failure.cause).toBeUndefined();
 });
 
-test('does not expose upstream error messages or causes', async () => {
+test('keeps the reason of an error, but not the URL', async () => {
   const url = `${first.url}/private-path?token=secret`;
   client = new SteemClient({ nodes: [url], log: (message) => messages.push(message) });
   vi.spyOn(steem.api, 'getWitnessByAccountAsync').mockRejectedValue(
-    new Error(`secret ${url}`, { cause: new Error('password') }),
+    new Error(`missing required active authority (${url})`, { cause: new Error('password') }),
   );
   let failure;
   try {
@@ -80,15 +94,17 @@ test('does not expose upstream error messages or causes', async () => {
   } catch (error) {
     failure = error;
   }
-  expect(failure).toBeInstanceOf(Error);
+  expect(failure.message).toContain('missing required active authority');
   expect(`${messages.join('\n')}\n${failure.stack}`).not.toMatch(/secret|private-path|token/);
   expect(failure.cause).toBeUndefined();
 });
 
-test('reports the last error when every node fails', async () => {
+test('reports the error of every node when all of them fail', async () => {
   first.failing.add('get_witness_by_account');
   second.witness = null;
-  await expect(client.getWitness('tester')).rejects.toThrow('@tester is not a witness');
+  await expect(client.getWitness('tester')).rejects.toThrow(
+    `${hostOf(first)}: get_witness_by_account failed (-32000); ${hostOf(second)}: @tester is not a witness`,
+  );
 });
 
 test('rejects an unknown account', async () => {
