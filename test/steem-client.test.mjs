@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import steem from 'steem';
 import { SteemClient } from '../src/steem-client.js';
 import { KEY_1, KEY_2 } from './helpers/config.mjs';
 import { startSteemNode } from './helpers/fake-servers.mjs';
@@ -20,6 +21,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   first.close();
   second.close();
 });
@@ -32,7 +34,7 @@ test('uses the first node while it works', async () => {
 test.each(['failing', 'hanging'])('moves on from a %s node and stays there', async (problem) => {
   first[problem].add('get_witness_by_account');
   expect((await client.getWitness('tester')).signing_key).toBe(KEY_2);
-  expect(messages).toEqual([expect.stringContaining(`Request to ${first.url} failed`)]);
+  expect(messages).toEqual([expect.stringContaining('Request to RPC node 1 failed')]);
 
   first[problem].clear();
   expect((await client.getWitness('tester')).signing_key).toBe(KEY_2);
@@ -41,7 +43,46 @@ test.each(['failing', 'hanging'])('moves on from a %s node and stays there', asy
 test('logs why a node cannot be reached', async () => {
   first.close();
   await client.getWitness('tester');
-  expect(messages).toEqual([`Request to ${first.url} failed: fetch failed (ECONNREFUSED)`]);
+  expect(messages).toEqual(['Request to RPC node 1 failed: fetch failed (ECONNREFUSED)']);
+});
+
+test('does not expose URL credentials in native fetch errors or logs', async () => {
+  const endpoint = new URL(first.url);
+  endpoint.username = 'test-user';
+  endpoint.password = 'test-pass';
+  endpoint.pathname = '/private-path';
+  endpoint.search = '?token=secret';
+  const url = endpoint.href;
+  client = new SteemClient({ nodes: [url], log: (message) => messages.push(message) });
+  let failure;
+  try {
+    await client.getWitness('tester');
+  } catch (error) {
+    failure = error;
+  }
+  expect(failure).toBeInstanceOf(Error);
+  const output = `${messages.join('\n')}\n${failure.stack}`;
+  for (const secret of ['test-user', 'test-pass', 'private-path', 'token', 'secret', url]) {
+    expect(output).not.toContain(secret);
+  }
+  expect(failure.cause).toBeUndefined();
+});
+
+test('does not expose upstream error messages or causes', async () => {
+  const url = `${first.url}/private-path?token=secret`;
+  client = new SteemClient({ nodes: [url], log: (message) => messages.push(message) });
+  vi.spyOn(steem.api, 'getWitnessByAccountAsync').mockRejectedValue(
+    new Error(`secret ${url}`, { cause: new Error('password') }),
+  );
+  let failure;
+  try {
+    await client.getWitness('tester');
+  } catch (error) {
+    failure = error;
+  }
+  expect(failure).toBeInstanceOf(Error);
+  expect(`${messages.join('\n')}\n${failure.stack}`).not.toMatch(/secret|private-path|token/);
+  expect(failure.cause).toBeUndefined();
 });
 
 test('reports the last error when every node fails', async () => {
