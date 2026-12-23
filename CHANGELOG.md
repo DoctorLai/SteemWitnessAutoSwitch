@@ -2,6 +2,13 @@
 
 This tool is installed from its Git repository, so its versions are dates.
 
+## 2026-12-23
+
+- The log names the RPC node that failed. After a node had failed once, it could name the wrong one.
+- The log and the email about a failed switch say why a request failed. Passwords and tokens in the
+  addresses of RPC nodes are still hidden.
+- The Docker image uses Node.js 26.
+
 ## 2026-12-22
 
 ### Upgrade notes
