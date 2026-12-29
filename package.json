@@ -43,7 +43,7 @@
     "node": ">=22.13.0"
   },
   "dependencies": {
-    "@aws-sdk/client-sns": "^3.1196.0",
+    "@aws-sdk/client-sns": "^3.1197.0",
     "nodemailer": "^11.1.0",
     "steem": "^0.7.11"
   },
