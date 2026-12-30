@@ -1,6 +1,6 @@
 {
   "name": "steem-witness-auto-switch",
-  "version": "2026.12.22",
+  "version": "2026.12.23",
   "private": true,
   "description": "Monitors a Steem witness, sends alerts when it misses blocks, and switches to a backup signing key automatically.",
   "main": "monitor-witness.js",
